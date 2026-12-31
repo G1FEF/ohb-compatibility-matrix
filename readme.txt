@@ -1,4 +1,4 @@
-OHB Compatibility Matrix 1.1.0
+OHB Compatibility Matrix 1.1.1
 Requires PHP 7.4 or later
 
 Install the ZIP through Plugins > Add New Plugin > Upload Plugin and activate.
