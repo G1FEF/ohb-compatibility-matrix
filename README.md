@@ -25,3 +25,14 @@ No configuration or API key is needed. Search for a device, operating system or 
 The first visit loads the [HamClock compatibility data](https://github.com/openhamclock/hamclock/blob/main/doc/compatibility.json). The next visit more than an hour after a successful fetch refreshes the saved copy. If GitHub is unavailable, the plugin keeps the last good copy and allows another attempt after one minute.
 
 If a CDN or full-page cache serves the page without running WordPress, exclude the matrix page from that cache so visits can trigger updates.
+
+## Publishing a release
+
+Update the version in `compatibility-matrix.php` and the heading in `readme.txt`. Commit and push the changes to `main`. From that commit, push a new version tag, replacing `vX.Y.Z` with the version you just prepared.
+
+```sh
+git tag -a vX.Y.Z -m "Release vX.Y.Z"
+git push origin vX.Y.Z
+```
+
+The [release workflow](https://github.com/G1FEF/ohb-compatibility-matrix/actions/workflows/release.yml) checks the tag against the plugin header, packages the tagged files under `compatibility-matrix/` and publishes a GitHub release with `compatibility-matrix-X.Y.Z.zip` attached. A version mismatch stops publication.
