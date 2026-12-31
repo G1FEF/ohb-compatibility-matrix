@@ -3,7 +3,7 @@
  * Plugin Name: OHB Compatibility Matrix
  * Plugin URI: https://github.com/G1FEF/ohb-compatibility-matrix
  * Description: Compare HamClock releases using [compatibility-matrix].
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: G1FEF
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -121,7 +121,7 @@ function render_status( $item ) {
 }
 
 function styles() {
-    wp_enqueue_style( ASSET, plugins_url( 'matrix.css', __FILE__ ), array(), '1.0.0' );
+    wp_enqueue_style( ASSET, plugins_url( 'matrix.css', __FILE__ ), array(), '1.0.1' );
 }
 
 add_action( 'wp_enqueue_scripts', static function () {
@@ -136,7 +136,7 @@ function shortcode() {
         return '<p>Compatibility data is temporarily unavailable. <a href="' . esc_url( SOURCE ) . '">View the data on GitHub</a>.</p>';
     }
     $channels = $data['channels'];
-    wp_enqueue_script( ASSET, plugins_url( 'matrix.js', __FILE__ ), array(), '1.0.0', true );
+    wp_enqueue_script( ASSET, plugins_url( 'matrix.js', __FILE__ ), array(), '1.0.1', true );
     ob_start();
     // Builders can insert the shortcode outside the original post content.
     if ( ! wp_style_is( ASSET, 'done' ) ) {
