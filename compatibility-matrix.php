@@ -4,7 +4,7 @@
  * Plugin URI: https://github.com/G1FEF/ohb-compatibility-matrix
  * Update URI: https://github.com/G1FEF/ohb-compatibility-matrix
  * Description: Compare HamClock releases using [compatibility-matrix].
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: G1FEF
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -124,7 +124,7 @@ function render_status( $item ) {
 }
 
 function styles() {
-    wp_enqueue_style( ASSET, plugins_url( 'matrix.css', __FILE__ ), array(), '1.1.1' );
+    wp_enqueue_style( ASSET, plugins_url( 'matrix.css', __FILE__ ), array(), '1.1.2' );
 }
 
 add_action( 'wp_enqueue_scripts', static function () {
@@ -135,32 +135,42 @@ add_action( 'wp_enqueue_scripts', static function () {
 
 function shortcode() {
     $data = matrix_data();
-    if ( empty( $data['channels'] ) ) {
-        return '<p>Compatibility data is temporarily unavailable. <a href="' . esc_url( SOURCE ) . '">View the data on GitHub</a>.</p>';
-    }
-    $channels = $data['channels'];
-    wp_enqueue_script( ASSET, plugins_url( 'matrix.js', __FILE__ ), array(), '1.1.1', true );
     ob_start();
     // Builders can insert the shortcode outside the original post content.
     if ( ! wp_style_is( ASSET, 'done' ) ) {
         styles();
         wp_print_styles( array( ASSET ) );
     }
+    if ( empty( $data['channels'] ) ) {
+        echo '<p class="ohb-matrix-message">Compatibility data is temporarily unavailable. <a href="' . esc_url( SOURCE ) . '">View the data on GitHub</a>.</p>';
+        return ob_get_clean();
+    }
+    $channels = $data['channels'];
+    $groups = array();
+    foreach ( GROUPS as $group => $label ) {
+        $groups[ $group ] = rows_for( $channels, $group );
+    }
+    wp_enqueue_script( ASSET, plugins_url( 'matrix.js', __FILE__ ), array(), '1.1.2', true );
     ?>
     <section class="ohb-matrix" aria-label="HamClock compatibility">
         <div class="ohb-tools">
             <div>
+                <p class="ohb-eyebrow">
+                    <?php echo count( $groups['devices_tested'] ); ?> devices
+                    <span aria-hidden="true">&middot;</span>
+                    <span><?php echo count( $groups['os_tested'] ); ?> operating systems</span>
+                </p>
                 <h2>HamClock compatibility</h2>
-                Select a status for requirements and test notes.
+                <p class="ohb-intro">Select a status for requirements and test notes.</p>
             </div>
-            <input hidden type="search" aria-label="Search compatibility" placeholder="Search devices and systems">
+            <input hidden type="search" aria-label="Search compatibility" placeholder="Search compatibility">
         </div>
         <?php if ( time() - $data['fetched'] > HOUR_IN_SECONDS ) : ?>
             <div>Showing saved data from <?php echo esc_html( wp_date( 'j M Y H:i T', $data['fetched'] ) ); ?>. A refresh is pending.</div>
         <?php endif; ?>
         <div role="status" class="ohb-count"></div>
         <?php foreach ( GROUPS as $group => $label ) : ?>
-            <table>
+            <table class="ohb-table">
                 <caption><?php echo esc_html( $label ); ?></caption>
                 <thead><tr>
                     <th scope="col"><?php echo 'os_tested' === $group ? 'Operating system' : 'Device'; ?></th>
@@ -173,7 +183,7 @@ function shortcode() {
                     <?php endforeach; ?>
                 </tr></thead>
                 <tbody>
-                <?php foreach ( rows_for( $channels, $group ) as $name => $items ) : ?>
+                <?php foreach ( $groups[ $group ] as $name => $items ) : ?>
                     <tr>
                         <th scope="row">
                             <?php echo esc_html( $name ); ?>
